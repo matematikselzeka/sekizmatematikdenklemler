@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>8. Sınıf Matematik: Denklemler</title>
+    
+    <!-- React ve ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    
+    <!-- Babel (JSX Derleyicisi) -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts (Opsiyonel, daha şık görünmesi için) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Animasyonlar */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+        .animate-slide-up {
+            animation: fadeIn 0.3s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 h-screen flex flex-col overflow-hidden">
+
+    <div id="root" class="h-full flex flex-col"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        // --- İKON BİLEŞENLERİ (Lucide React yerine inline SVG kullanıyoruz ki harici bağımlılık olmasın) ---
+        const Icon = ({ children, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                {children}
+            </svg>
+        );
+
+        const BookOpen = ({ className }) => (
+            <Icon className={className}>
+                <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+            </Icon>
+        );
+        const Calculator = ({ className }) => (
+            <Icon className={className}>
+                <rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/>
+            </Icon>
+        );
+        const AlertTriangle = ({ className }) => (
+            <Icon className={className}>
+                <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>
+            </Icon>
+        );
+        const ArrowRight = ({ className, size }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+            </svg>
+        );
+        const Check = ({ size, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M20 6 9 17l-5-5"/>
+            </svg>
+        );
+        const X = ({ size, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="M18 6 6 18"/><path d="m6 6 12 12"/>
+            </svg>
+        );
+        const ChevronRight = ({ size, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <path d="m9 18 6-6-6-6"/>
+            </svg>
+        );
+        const Menu = ({ size, className }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size || 24} height={size || 24} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}>
+                <line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/>
+            </svg>
+        );
+
+        // --- ALT BİLEŞENLER ---
+
+        const IntroSection = () => (
+            <div className="space-y-6">
+                <div className="bg-blue-50 p-6 rounded-xl border-l-4 border-blue-500">
+                <h2 className="text-2xl font-bold text-blue-900 mb-2">Denklem Nedir?</h2>
+                <p className="text-blue-800 text-lg">
+                    İçinde bilinmeyen bulunan eşitliklere <span className="font-bold bg-blue-200 px-1 rounded">denklem</span> denir.
+                </p>
+                </div>
+
+                <div className="grid md:grid-cols-2 gap-6 mt-8">
+                <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-indigo-600">
+                    <Calculator className="w-5 h-5" />
+                    Bilinmeyen (Değişken)
+                    </h3>
+                    <p className="text-gray-600">
+                    Genellikle <span className="font-mono bg-gray-100 px-1 rounded">x, y, a</span> gibi harflerle gösterilir. Bizim amacımız bu harfin yerine gelmesi gereken sayıyı bulmaktır.
+                    </p>
+                </div>
+
+                <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow">
+                    <h3 className="text-lg font-semibold mb-3 flex items-center gap-2 text-indigo-600">
+                    <Check className="w-5 h-5" />
+                    Çözüm Kümesi (Kök)
+                    </h3>
+                    <p className="text-gray-600">
+                    Denklemi sağlayan (doğru yapan) bilinmeyen değerine denklemin <span className="font-bold">kökü</span> veya <span className="font-bold">çözüm kümesi</span> denir.
+                    </p>
+                </div>
+                </div>
+
+                <div className="mt-8 p-6 bg-yellow-50 rounded-xl border border-yellow-200">
+                <h3 className="text-lg font-bold text-yellow-800 mb-2">Altın Kural 🏆</h3>
+                <p className="text-yellow-900">
+                    Denklemi bir terazi gibi düşün! Terazinin dengesinin bozulmaması için:
+                    <br />
+                    Eşitliğin her iki tarafına <strong>aynı sayıyı ekleyebilir</strong>, <strong>çıkarabilir</strong>, <strong>çarpabilir</strong> veya <strong>bölebilirsin</strong>.
+                </p>
+                </div>
+            </div>
+        );
+
+        const SolvingMethods = () => {
+        const [step, setStep] = useState(0);
+
+        const nextStep = () => setStep(prev => Math.min(prev + 1, 3));
+        const reset = () => setStep(0);
+
+        return (
+            <div className="space-y-8">
+            <h2 className="text-2xl font-bold text-gray-800 border-b pb-4">Yöntem 1: Terazi Mantığı (Sadeleştirme)</h2>
+            
+            <div className="bg-gray-50 p-6 rounded-xl border border-gray-200">
+                <div className="mb-4 text-sm text-gray-500 uppercase tracking-wide font-semibold">Örnek Soru</div>
+                <div className="text-3xl font-mono text-center py-4 bg-white rounded-lg shadow-inner mb-6">
+                <span className="inline-block px-2 py-1">
+                    <span className="border-b-2 border-black">4x</span>
+                    <br/>5
+                </span>
+                <span className="mx-3">=</span>
+                24
+                </div>
+
+                <div className="space-y-4">
+                {step >= 1 && (
+                    <div className="flex items-start gap-3 animate-slide-up">
+                    <div className="bg-green-100 p-2 rounded-full text-green-600 mt-1"><Check size={16} /></div>
+                    <div>
+                        <p className="font-semibold text-green-800">1. Adım: Bölüm durumundaki 5'ten kurtulalım.</p>
+                        <p className="text-gray-600">Her iki tarafı 5 ile çarpalım.</p>
+                        <div className="font-mono bg-gray-100 p-2 mt-2 rounded inline-block text-sm">
+                        4x = 24 × 5
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {step >= 2 && (
+                    <div className="flex items-start gap-3 animate-slide-up">
+                    <div className="bg-green-100 p-2 rounded-full text-green-600 mt-1"><Check size={16} /></div>
+                    <div>
+                        <p className="font-semibold text-green-800">2. Adım: Çarpımı bulalım.</p>
+                        <div className="font-mono bg-gray-100 p-2 mt-2 rounded inline-block text-sm">
+                        4x = 120
+                        </div>
+                    </div>
+                    </div>
+                )}
+
+                {step >= 3 && (
+                    <div className="flex items-start gap-3 animate-slide-up">
+                    <div className="bg-green-100 p-2 rounded-full text-green-600 mt-1"><Check size={16} /></div>
+                    <div>
+                        <p className="font-semibold text-green-800">3. Adım: x'i yalnız bırakalım.</p>
+                        <p className="text-gray-600">Her iki tarafı 4'e bölelim.</p>
+                        <div className="font-mono bg-green-50 text-green-700 border border-green-200 p-3 mt-2 rounded-lg inline-block text-lg font-bold shadow-sm">
+                        x = 30
+                        </div>
+                    </div>
+                    </div>
+                )}
+                </div>
+
+                <div className="mt-8 flex gap-3">
+                <button 
+                    onClick={nextStep} 
+                    disabled={step >= 3}
+                    className={`flex items-center gap-2 px-6 py-3 rounded-lg font-semibold transition-all ${
+                    step >= 3 
+                        ? 'bg-gray-200 text-gray-400 cursor-not-allowed' 
+                        : 'bg-indigo-600 text-white hover:bg-indigo-700 hover:shadow-lg'
+                    }`}
+                >
+                    {step === 0 ? 'Çözüme Başla' : 'Sonraki Adım'} <ArrowRight size={18} />
+                </button>
+                
+                {step > 0 && (
+                    <button onClick={reset} className="px-4 py-3 text-gray-500 hover:text-gray-700 font-medium">
+                    Başa Dön
+                    </button>
+                )}
+                </div>
+            </div>
+            
+            <div className="p-4 bg-indigo-50 rounded-lg text-indigo-800 text-sm">
+                <span className="font-bold">İpucu:</span> Bilinenler bir tarafa, bilinmeyenler diğer tarafa!
+            </div>
+            </div>
+        );
+        };
+
+        const RationalEquations = () => {
+        const [activeTab, setActiveTab] = useState('payda');
+
+        return (
+            <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-gray-800">Rasyonel Denklemler</h2>
+            <p className="text-gray-600">Rasyonel ifadeler içeren denklemlerde iki temel yöntem kullanırız:</p>
+
+            <div className="flex gap-2 border-b">
+                <button 
+                onClick={() => setActiveTab('payda')}
+                className={`px-4 py-2 font-medium transition-colors ${activeTab === 'payda' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                Payda Eşitleme
+                </button>
+                <button 
+                onClick={() => setActiveTab('icler')}
+                className={`px-4 py-2 font-medium transition-colors ${activeTab === 'icler' ? 'border-b-2 border-indigo-600 text-indigo-600' : 'text-gray-500 hover:text-gray-700'}`}
+                >
+                İçler Dışlar Çarpımı
+                </button>
+            </div>
+
+            {activeTab === 'payda' && (
+                <div className="bg-white rounded-xl border border-gray-200 p-6 animate-fade-in">
+                <h3 className="font-bold text-lg mb-4 text-indigo-900">Yöntem 1: Paydaları Eşitle ve Yok Et</h3>
+                <p className="mb-6 text-gray-600">Eşitliğin her iki tarafındaki tüm paydalar eşitlendiğinde, paydaları görmezden gelebiliriz. Çünkü paydalar eşitse, paylar da eşit olmak zorundadır.</p>
+                
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                    <div className="text-center font-mono text-xl bg-gray-50 p-8 rounded-lg">
+                    <div className="flex items-center justify-center gap-2">
+                        <div className="text-center">
+                        <div className="border-b border-gray-400 mb-1">x</div>
+                        <div>3</div>
+                        </div>
+                        <div>-</div>
+                        <div className="text-center">
+                        <div className="border-b border-gray-400 mb-1">x</div>
+                        <div>5</div>
+                        </div>
+                        <div>=</div>
+                        <div>10</div>
+                    </div>
+                    </div>
+
+                    <div className="space-y-3">
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <span className="bg-indigo-100 text-indigo-800 font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">1</span>
+                        Paydaları 15'te eşitleyelim.
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <span className="bg-indigo-100 text-indigo-800 font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">2</span>
+                        <span className="font-mono">5x/15 - 3x/15 = 150/15</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <span className="bg-indigo-100 text-indigo-800 font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">3</span>
+                        Paydaları atalım: <span className="font-mono font-bold">5x - 3x = 150</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-gray-700">
+                        <span className="bg-indigo-100 text-indigo-800 font-bold w-6 h-6 flex items-center justify-center rounded-full text-xs">4</span>
+                        <span className="font-mono">2x = 150</span> ise <span className="font-mono font-bold bg-green-100 px-2 rounded">x = 75</span>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            )}
+
+            {activeTab === 'icler' && (
+                <div className="bg-white rounded-xl border border-gray-200 p-6 animate-fade-in">
+                <h3 className="font-bold text-lg mb-4 text-indigo-900">Yöntem 2: İçler Dışlar Çarpımı</h3>
+                <p className="mb-6 text-gray-600">Eşitliğin her iki tarafı tek bir kesirden oluşuyorsa bu yöntem en hızlısıdır.</p>
+                
+                <div className="grid md:grid-cols-2 gap-8 items-center">
+                    <div className="text-center font-mono text-xl bg-gray-50 p-8 rounded-lg relative">
+                    {/* SVG Arrows to simulate cross multiplication */}
+                    <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-30" viewBox="0 0 200 100">
+                        <line x1="60" y1="30" x2="140" y2="70" stroke="red" strokeWidth="2" />
+                        <line x1="60" y1="70" x2="140" y2="30" stroke="red" strokeWidth="2" />
+                    </svg>
+                    <div className="flex items-center justify-center gap-4 relative z-10">
+                        <div className="text-center">
+                        <div className="border-b border-gray-400 mb-1">x + 2</div>
+                        <div>3</div>
+                        </div>
+                        <div>=</div>
+                        <div className="text-center">
+                        <div className="border-b border-gray-400 mb-1">2x - 4</div>
+                        <div>5</div>
+                        </div>
+                    </div>
+                    </div>
+
+                    <div className="space-y-4">
+                    <div className="bg-orange-50 p-3 rounded-lg border border-orange-100">
+                        <p className="text-orange-800 font-semibold mb-1">Çapraz Çarpım:</p>
+                        <p className="font-mono">5 · (x + 2) = 3 · (2x - 4)</p>
+                    </div>
+                    
+                    <div className="space-y-2 text-gray-700">
+                        <div className="flex gap-2"><ChevronRight size={16} className="mt-1"/> <span className="font-mono">5x + 10 = 6x - 12</span></div>
+                        <div className="flex gap-2"><ChevronRight size={16} className="mt-1"/> Bilinenleri topla: <span className="font-mono">10 + 12 = 6x - 5x</span></div>
+                        <div className="flex gap-2 font-bold text-green-700"><ChevronRight size={16} className="mt-1"/> <span className="font-mono">22 = x</span></div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            )}
+            </div>
+        );
+        };
+
+        const CriticalPoints = () => {
+        return (
+            <div className="space-y-6">
+            <div className="flex items-center gap-4 text-red-600 border-b pb-4">
+                <AlertTriangle className="w-8 h-8" />
+                <h2 className="text-2xl font-bold">Kritik Uyarı!</h2>
+            </div>
+
+            <div className="bg-red-50 border border-red-200 rounded-xl p-6">
+                <h3 className="text-xl font-bold text-red-800 mb-4">Payda Sıfır Olamaz!</h3>
+                <p className="text-red-900 mb-6 text-lg">
+                Denklemi çözdükten sonra bulduğumuz değeri mutlaka kontrol etmeliyiz. Eğer bulduğumuz değer, denklemin orijinal halindeki herhangi bir paydayı <span className="font-bold underline">0 yapıyorsa</span>, o değeri çözüm kümesine alamayız.
+                </p>
+
+                <div className="bg-white rounded-lg p-6 shadow-sm border border-red-100">
+                <div className="flex flex-col md:flex-row gap-8 items-center justify-center">
+                    <div className="font-mono text-xl">
+                    <div className="text-center">
+                        <div className="border-b border-gray-400 mb-1">2x + 6</div>
+                        <div className="text-red-600 font-bold">x + 3</div>
+                        </div>
+                        <div className="text-center my-2">=</div>
+                        <div className="text-center">4</div>
+                    </div>
+
+                    <div className="text-left space-y-2">
+                    <p className="text-gray-600">Bu denklemi çözdüğümüzde:</p>
+                    <p className="font-mono text-gray-800">2x + 6 = 4(x + 3)</p>
+                    <p className="font-mono text-gray-800">2x + 6 = 4x + 12</p>
+                    <p className="font-mono font-bold text-indigo-600">x = -3</p>
+                    
+                    <div className="mt-4 p-3 bg-red-100 rounded text-red-800 text-sm font-semibold flex items-start gap-2">
+                        <X size={20} />
+                        <div>
+                        Fakat x yerine -3 koyarsak payda (-3 + 3 = 0) olur!<br/>
+                        Bu yüzden <span className="underline">Çözüm Kümesi BOŞ KÜMEDİR.</span>
+                        </div>
+                    </div>
+                    </div>
+                </div>
+                </div>
+            </div>
+            </div>
+        );
+        };
+
+        const WordProblems = () => {
+        const [revealed, setRevealed] = useState(false);
+
+        return (
+            <div className="space-y-6">
+            <h2 className="text-2xl font-bold text-gray-800">Problemler</h2>
+            
+            <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <div className="bg-indigo-600 p-4 text-white font-bold flex justify-between items-center">
+                <span>Örnek Soru 2 (PDF'ten)</span>
+                <BookOpen className="w-5 h-5 opacity-75" />
+                </div>
+                
+                <div className="p-6">
+                <p className="text-lg text-gray-800 mb-6">
+                    "Çeyreği ile 4/9'unun toplamı 50 olan sayı kaçtır?"
+                </p>
+
+                {!revealed ? (
+                    <button 
+                    onClick={() => setRevealed(true)}
+                    className="w-full py-4 bg-gray-50 border-2 border-dashed border-gray-300 rounded-lg text-gray-500 font-medium hover:bg-gray-100 hover:border-indigo-300 hover:text-indigo-600 transition-all flex flex-col items-center gap-2"
+                    >
+                    <span className="text-2xl">💡</span>
+                    Çözümü Görmek İçin Tıkla
+                    </button>
+                ) : (
+                    <div className="space-y-4 animate-fade-in bg-indigo-50 p-6 rounded-lg">
+                    <div className="grid gap-3">
+                        <div className="flex items-center gap-3">
+                        <span className="bg-indigo-200 text-indigo-800 font-bold px-2 py-1 rounded text-sm">Adım 1</span>
+                        <p>Sayıya <span className="font-mono font-bold">x</span> diyelim.</p>
+                        </div>
+                        <div className="flex items-center gap-3">
+                        <span className="bg-indigo-200 text-indigo-800 font-bold px-2 py-1 rounded text-sm">Adım 2</span>
+                        <p>Denklemi kuralım:</p>
+                        </div>
+                        
+                        <div className="font-mono text-center text-xl bg-white p-4 rounded shadow-sm my-2">
+                        <span className="text-gray-500 text-sm block mb-2">(Çeyreği) + (4/9'u) = 50</span>
+                        x/4 + 4x/9 = 50
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                        <span className="bg-indigo-200 text-indigo-800 font-bold px-2 py-1 rounded text-sm">Adım 3</span>
+                        <p>Paydaları 36'da eşitleyelim:</p>
+                        </div>
+                        
+                        <div className="pl-12 font-mono text-gray-700">
+                        (9x)/36 + (16x)/36 = 50<br/>
+                        25x / 36 = 50
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                        <span className="bg-indigo-200 text-indigo-800 font-bold px-2 py-1 rounded text-sm">Sonuç</span>
+                        <p>İçler dışlar çarpımı yapalım:</p>
+                        </div>
+                        
+                        <div className="pl-12 font-mono text-gray-700 font-bold">
+                        25x = 50 · 36<br/>
+                        x = 2 · 36<br/>
+                        <span className="text-green-600 text-xl bg-green-50 p-1 rounded">x = 72</span>
+                        </div>
+                    </div>
+                    
+                    <button 
+                        onClick={() => setRevealed(false)}
+                        className="mt-4 text-sm text-indigo-600 hover:underline"
+                    >
+                        Çözümü Gizle
+                    </button>
+                    </div>
+                )}
+                </div>
+            </div>
+            </div>
+        );
+        };
+
+        // --- ANA UYGULAMA ---
+
+        const topics = [
+        { id: 'intro', title: 'Temel Kavramlar', icon: <BookOpen className="w-5 h-5" /> },
+        { id: 'steps', title: 'Çözüm Yöntemleri', icon: <Calculator className="w-5 h-5" /> },
+        { id: 'rational', title: 'Rasyonel Denklemler', icon: <Calculator className="w-5 h-5" /> },
+        { id: 'critical', title: 'Dikkat Edilecekler', icon: <AlertTriangle className="w-5 h-5" /> },
+        { id: 'problems', title: 'Problemler', icon: <BookOpen className="w-5 h-5" /> },
+        ];
+
+        function App() {
+        const [activeTopic, setActiveTopic] = useState('intro');
+        const [sidebarOpen, setSidebarOpen] = useState(false);
+
+        const renderContent = () => {
+            switch (activeTopic) {
+            case 'intro': return <IntroSection />;
+            case 'steps': return <SolvingMethods />;
+            case 'rational': return <RationalEquations />;
+            case 'critical': return <CriticalPoints />;
+            case 'problems': return <WordProblems />;
+            default: return <IntroSection />;
+            }
+        };
+
+        return (
+            <div className="flex flex-col h-screen bg-gray-50 font-sans text-gray-800">
+            {/* Header */}
+            <header className="bg-indigo-600 text-white p-4 shadow-md flex items-center justify-between z-20">
+                <div className="flex items-center gap-3">
+                <button onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden p-1 hover:bg-indigo-700 rounded">
+                    <Menu size={24} />
+                </button>
+                <h1 className="text-xl font-bold">8. Sınıf Matematik: Denklemler</h1>
+                </div>
+                <div className="text-sm bg-indigo-700 px-3 py-1 rounded-full hidden sm:block">
+                İnteraktif Konu Anlatımı
+                </div>
+            </header>
+
+            <div className="flex flex-1 overflow-hidden">
+                {/* Sidebar */}
+                <aside className={`
+                fixed md:relative z-10 bg-white w-64 h-full shadow-lg transform transition-transform duration-300 ease-in-out
+                ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'} md:translate-x-0 flex flex-col
+                `}>
+                <div className="p-4 border-b bg-gray-50">
+                    <h2 className="font-semibold text-gray-500 uppercase text-xs tracking-wider">İçindekiler</h2>
+                </div>
+                <nav className="flex-1 overflow-y-auto py-2">
+                    {topics.map((topic) => (
+                    <button
+                        key={topic.id}
+                        onClick={() => {
+                        setActiveTopic(topic.id);
+                        setSidebarOpen(false);
+                        }}
+                        className={`w-full flex items-center gap-3 px-6 py-4 text-left transition-colors
+                        ${activeTopic === topic.id 
+                            ? 'bg-indigo-50 text-indigo-700 border-r-4 border-indigo-600' 
+                            : 'text-gray-600 hover:bg-gray-50 hover:text-indigo-600'}
+                        `}
+                    >
+                        {topic.icon}
+                        <span className="font-medium">{topic.title}</span>
+                    </button>
+                    ))}
+                </nav>
+                </aside>
+
+                {/* Overlay for mobile sidebar */}
+                {sidebarOpen && (
+                <div 
+                    className="fixed inset-0 bg-black bg-opacity-50 z-0 md:hidden"
+                    onClick={() => setSidebarOpen(false)}
+                ></div>
+                )}
+
+                {/* Main Content */}
+                <main className="flex-1 overflow-y-auto p-4 md:p-8 w-full max-w-4xl mx-auto">
+                <div className="bg-white rounded-2xl shadow-sm border border-gray-100 min-h-[500px] p-6 md:p-8 animate-fade-in">
+                    {renderContent()}
+                </div>
+                
+                <div className="mt-6 flex justify-between text-sm text-gray-400 px-2">
+                    <span>Kaynak: 1-birinci-dereceden-bir-bilinmeyenli-denklemler.pdf</span>
+                    <span>8. Sınıf Kazanım 8.2.2.1</span>
+                </div>
+                </main>
+            </div>
+            </div>
+        );
+        }
+
+        // Uygulamayı Başlat
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
